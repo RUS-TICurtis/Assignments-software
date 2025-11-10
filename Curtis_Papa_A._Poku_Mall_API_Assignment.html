@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ghana Mall Finder</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    #loading { display: none; color: blue; }
+    #error { display: none; color: red; }
+    /* .body { max-width: 600px; margin: auto; } */
+    body { border: 1px solid #ccc; padding: 20px; border-radius: 5px;padding-top: 5%;
+      display: flex;
+      align-items: center;
+      align-content: center;box-shadow: 2px 10px 15px;
+        padding: 20px 30px;padding-top: 5%;padding-bottom: 5%;
+      justify-content: center; }
+  </style>
+</head>
+<body>
+    <div class="body">
+  <h1 style="color: #2c3e50;
+  margin-bottom: 20px">Ghana Mall Finder</h1>
+
+  <label style="  font-weight: bold;
+  margin-right: 10px;
+" for="rankSelect">Class:</label>
+  <select id="rankSelect"></select>
+  <button style=" background: #2c3e50;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  border-radius: 5px;" id="loadBtn">Load Malls</button>
+
+  <p id="loading">Loading malls...</p>
+  <p id="error"></p>
+
+  <ul id="mallList"></ul>
+</div>
+  <script >
+
+    // Use the deployed API instead of localhost
+const API_BASE = "https://mall-api-l6c2.onrender.com";
+
+const rankSelect = document.getElementById("rankSelect");
+const loadBtn = document.getElementById("loadBtn");
+const mallList = document.getElementById("mallList");
+const loading = document.getElementById("loading");
+const errorMsg = document.getElementById("error");
+
+// Load mall classes into dropdown
+async function loadClasses() {
+  try {
+    const res = await fetch(`${API_BASE}/malls/classes`);
+    const classes = await res.json();
+
+    classes.forEach(cls => {
+      const option = document.createElement("option");
+      option.value = cls;
+      option.textContent = cls;
+      rankSelect.appendChild(option);
+    });
+  } catch (err) {
+    showError("Failed to load mall classes.");
+  }
+}
+
+// Fetch malls by selected class
+async function loadMalls() {
+  mallList.innerHTML = "";
+  showLoading(true);
+  showError("");
+
+  const selectedClass = rankSelect.value;
+
+  try {
+    const res = await fetch(`${API_BASE}/malls/class/${selectedClass}`);
+    if (!res.ok) throw new Error("Network response was not ok");
+
+    const malls = await res.json();
+
+    if (malls.length === 0) {
+      mallList.innerHTML = "<li>No malls found for this class.</li>";
+    } else {
+      malls.forEach(mall => {
+        const li = document.createElement("li");
+        li.textContent = `${mall.name} (Class: ${mall.rank})`;
+        mallList.appendChild(li);
+      });
+    }
+  } catch (err) {
+    showError("Error fetching malls: " + err.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+// Helpers
+function showLoading(isLoading) {
+  loading.style.display = isLoading ? "block" : "none";
+}
+
+function showError(message) {
+  errorMsg.style.display = message ? "block" : "none";
+  errorMsg.textContent = message;
+}
+
+// Event listeners
+loadBtn.addEventListener("click", loadMalls);
+
+// Initialize
+loadClasses();
+
+  </script>
+</body>
+</html>
